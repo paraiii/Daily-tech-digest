@@ -30,12 +30,6 @@ Serverless (GitHub Actions) Python script that delivers a daily tech briefing: f
 - **预览友好**：自动生成 `last_email.html`，可调节长度以避免 Gmail 折叠。  
   **Preview-friendly**: saves `last_email.html`; length clamps to avoid clipping.
 
-## 📸 运行效果 (Demo)
-
-<img width="662" height="67" alt="image" src="https://github.com/user-attachments/assets/663526f6-2e12-4a82-9352-8eacdbc2f894" />
-<img width="1499" height="754" alt="image" src="https://github.com/user-attachments/assets/36f2f479-175b-4c57-9c21-0ec6ee798745" />
-<img width="1493" height="690" alt="image" src="https://github.com/user-attachments/assets/39eae606-1f3d-482f-81cf-eca9edee9435" />
-
 ## 🧭 架构 (Architecture)
 
 GitHub Actions / 本地 → RSS 抓取 → Gemini 分析 → HTML 生成 → SMTP 邮件。  
@@ -74,20 +68,20 @@ Feel free to add/remove feeds and receivers.
 
 ### 环境变量 / Secrets
 
-| 名称                                      | 描述 (中文)                            | Description (EN)                  |
-| ----------------------------------------- | -------------------------------------- | --------------------------------- |
-| `GEMINI_API_KEY`                          | Google AI Studio Key（必填）           | Required                          |
-| `SENDER_EMAIL`                            | 发件邮箱                               | Sender email                      |
-| `SENDER_PASSWORD`                         | SMTP 授权码/应用专用密码               | SMTP auth/app password            |
-| `SMTP_SERVER`                             | 可选 SMTP 服务器，默认 `smtp.163.com`  | Optional, e.g. `smtp.gmail.com`   |
-| `SMTP_PORT`                               | SMTP 端口，默认 465                    | Port, default 465                 |
-| `RECEIVER_EMAIL`                          | 额外收件人（逗号分隔）                 | Extra receivers (comma separated) |
-| `HEADER_IMAGE_URL`                        | 头图外链，默认 GitHub raw 图标         | Header icon URL (default GitHub raw) |
-| `HEADER_IMAGE_PATH`                       | 本地图标路径（无 URL 时备用）          | Local icon path fallback          |
-| `SAVE_EMAIL_HTML`                         | 是否保存预览，默认 `1`                 | Save preview flag                 |
-| `EMAIL_HTML_PATH`                         | 预览文件名，默认 `last_email.html`     | Preview file name                 |
-| `MAX_ANALYSIS_CHARS` / `MAX_REASON_CHARS` | 限制正文长度避免折叠                   | Clamp body to avoid clipping      |
-| `SKIP_AI`                                 | 设为 `1` 可跳过 Gemini，直接发送列表   | Set `1` to skip AI analysis       |
+| 名称                                      | 描述 (中文)                           | Description (EN)                     |
+| ----------------------------------------- | ------------------------------------- | ------------------------------------ |
+| `GEMINI_API_KEY`                          | Google AI Studio Key（必填）          | Required                             |
+| `SENDER_EMAIL`                            | 发件邮箱                              | Sender email                         |
+| `SENDER_PASSWORD`                         | SMTP 授权码/应用专用密码              | SMTP auth/app password               |
+| `SMTP_SERVER`                             | 可选 SMTP 服务器，默认 `smtp.163.com` | Optional, e.g. `smtp.gmail.com`      |
+| `SMTP_PORT`                               | SMTP 端口，默认 465                   | Port, default 465                    |
+| `RECEIVER_EMAIL`                          | 额外收件人（逗号分隔）                | Extra receivers (comma separated)    |
+| `HEADER_IMAGE_URL`                        | 头图外链，默认 GitHub raw 图标        | Header icon URL (default GitHub raw) |
+| `HEADER_IMAGE_PATH`                       | 本地图标路径（无 URL 时备用）         | Local icon path fallback             |
+| `SAVE_EMAIL_HTML`                         | 是否保存预览，默认 `1`                | Save preview flag                    |
+| `EMAIL_HTML_PATH`                         | 预览文件名，默认 `last_email.html`    | Preview file name                    |
+| `MAX_ANALYSIS_CHARS` / `MAX_REASON_CHARS` | 限制正文长度避免折叠                  | Clamp body to avoid clipping         |
+| `SKIP_AI`                                 | 设为 `1` 可跳过 Gemini，直接发送列表  | Set `1` to skip AI analysis          |
 
 ### 运行 (Run)
 
@@ -108,7 +102,7 @@ Feel free to add/remove feeds and receivers.
 欢迎提交 Issue / PR，分享更好的 Prompt、RSS 源或样式优化。  
 PRs and ideas are welcome (prompts, feeds, styling).
 
-## 📄 许可证 (License)
+## 📄 License
 
 MIT License — 免费使用、修改、分发，请保留版权声明。  
 MIT License — free to use/modify/distribute with attribution.
