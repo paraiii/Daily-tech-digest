@@ -2,19 +2,19 @@ name: Daily Tech Digest Bot
 
 on:
   schedule:
-    # 每天 09:30 澳大利亚墨尔本时间
-    # 说明：GitHub Actions cron 按 UTC 触发。夏令时 (AEDT, UTC+11) -> 对应前一日 22:30 UTC。
-    # 冬令时 (AEST, UTC+10) 时，此表达式会触发在本地 08:30；若需冬季 09:30，可另加 30 23 * * *。
+    # Daily 09:30 Melbourne time
+    # Note: GitHub Actions cron runs in UTC. During daylight saving (AEDT, UTC+11) this is 22:30 UTC the previous day.
+    # During standard time (AEST, UTC+10) this fires 08:30 local; add `30 23 * * *` if you want 09:30 winter runs.
     - cron: "30 22 * * *"
 
-  # 允许手动触发，方便调试
+  # Allow manual trigger for debugging
   workflow_dispatch:
 
 jobs:
   build-and-run:
     runs-on: ubuntu-latest
 
-    # 设置环境变量，确保 Python 内部处理时间时也对齐
+    # Align timezone for Python date/time handling
     env:
       TZ: "Australia/Melbourne"
 
@@ -32,9 +32,9 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          # clean conflicting package
+          # Clean conflicting package
           pip uninstall -y google-genai || true
-          # ensure correct SDK version
+          # Ensure correct SDK version
           pip install --no-cache-dir google-generativeai==0.8.6
           pip install --no-cache-dir -r requirements.txt
 

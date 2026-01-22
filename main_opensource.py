@@ -268,7 +268,7 @@ def generate_email_html(ai_result):
         return "".join(spans)
 
     header_img_tag = ""
-    default_header_url = "https://raw.githubusercontent.com/paraiii/paraiii-Daily-tech-digest/main/headerImage.PNG"
+    default_header_url = "https://github.com/paraiii/daily-tech-digest/blob/main/headerImage.PNG"
     header_img_url = os.environ.get("HEADER_IMAGE_URL", default_header_url)
     header_img_path = os.environ.get("HEADER_IMAGE_PATH", "headerImage.PNG")
 

@@ -58,20 +58,34 @@ Feel free to add/remove feeds and receivers.
 
 ### Environment Variables / Secrets
 
-| Name                                      | Description                           |
-| ----------------------------------------- | ------------------------------------- |
-| `GEMINI_API_KEY`                          | Google AI Studio key (required)       |
-| `SENDER_EMAIL`                            | Sender email                          |
-| `SENDER_PASSWORD`                         | SMTP auth/app password                |
+| Name                                      | Description                                  |
+| ----------------------------------------- | -------------------------------------------- |
+| `GEMINI_API_KEY`                          | Google AI Studio key (required)              |
+| `SENDER_EMAIL`                            | Sender email                                 |
+| `SENDER_PASSWORD`                         | SMTP auth/app password                       |
 | `SMTP_SERVER`                             | Optional SMTP server, default `smtp.163.com` |
-| `SMTP_PORT`                               | SMTP port, default 465                |
-| `RECEIVER_EMAIL`                          | Extra receivers (comma separated)     |
-| `HEADER_IMAGE_URL`                        | Header icon URL (default GitHub raw)  |
-| `HEADER_IMAGE_PATH`                       | Local icon path fallback              |
-| `SAVE_EMAIL_HTML`                         | Save preview flag, default `1`        |
+| `SMTP_PORT`                               | SMTP port, default 465                       |
+| `RECEIVER_EMAIL`                          | Extra receivers (comma separated)            |
+| `HEADER_IMAGE_URL`                        | Header icon URL (default GitHub raw)         |
+| `HEADER_IMAGE_PATH`                       | Local icon path fallback                     |
+| `SAVE_EMAIL_HTML`                         | Save preview flag, default `1`               |
 | `EMAIL_HTML_PATH`                         | Preview file name, default `last_email.html` |
-| `MAX_ANALYSIS_CHARS` / `MAX_REASON_CHARS` | Clamp body length to avoid clipping   |
-| `SKIP_AI`                                 | Set `1` to skip Gemini analysis       |
+| `MAX_ANALYSIS_CHARS` / `MAX_REASON_CHARS` | Clamp body length to avoid clipping          |
+| `SKIP_AI`                                 | Set `1` to skip Gemini analysis              |
+
+#### .env template (optional local runs)
+
+Create a `.env` file alongside the project (not checked into git) if you prefer local env loading via `python-dotenv`:
+
+```
+GEMINI_API_KEY=your_key_here
+SENDER_EMAIL=your_email@example.co
+SENDER_PASSWORD=app_password_or_token
+SMTP_SERVER=smtp.gmail.com
+SMTP_PORT=465
+RECEIVER_EMAIL=your_email@example.co
+HEADER_IMAGE_URL=https://your.cdn/header.png
+```
 
 ### Run
 
