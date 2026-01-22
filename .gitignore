@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Output / artifacts
+last_email.html
+*.log
+
+# Actions cache (optional)
+/.github/workflows/*.local.yml

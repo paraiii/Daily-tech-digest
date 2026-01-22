@@ -1,0 +1,14 @@
+{
+  "rss_sources": {
+    "The Verge": "https://www.theverge.com/rss/index.xml",
+    "Wired": "https://www.wired.com/feed/rss",
+    "TechCrunch": "https://techcrunch.com/feed/",
+    "Ars Technica": "https://feeds.arstechnica.com/arstechnica/index",
+    "Medium Technology": "https://medium.com/feed/tag/technology",
+    "MIT Technology Review": "https://www.technologyreview.com/feed/",
+    "ycombinator": "https://news.ycombinator.com/rss",
+    "9to5Mac": "https://9to5mac.com/feed/",
+    "MIT Tech Review": "https://www.technologyreview.com/feed/"
+  },
+  "receivers": []
+}

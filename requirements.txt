@@ -1,0 +1,4 @@
+google-generativeai==0.8.6
+feedparser
+python-dotenv
+requests
