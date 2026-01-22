@@ -11,65 +11,65 @@ from email.mime.text import MIMEText
 from email.header import Header
 from datetime import datetime, timedelta
 
-# 加载本地 .env（若存在） / Load local .env if present
+# Load local .env if present
 load_dotenv()
 
-# ================= 🔴 配置区域 (Community Edition) / Config =================
+# ================= 🔴 Config (Community Edition) =================
 
-# 1. API & 邮件凭证 (优先从环境变量读取) / API & mail creds
+# 1. API & mail creds (prefer env vars)
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "")
 SENDER_PASSWORD = os.environ.get("SENDER_PASSWORD", "")
 
-# 2. 隐私收件人 (可选：从 Secrets 读取，防止在 config.json 中暴露) / optional hidden receivers
+# 2. Optional hidden receivers (from secrets to avoid config.json exposure)
 ENV_RECEIVER = os.environ.get("RECEIVER_EMAIL", "") 
 
-# 3. SMTP 服务器配置（可通过环境变量覆盖，默认 163；空值/异常时回退默认） / SMTP settings
+# 3. SMTP settings (env overrides, default 163; fall back on empty/invalid)
 _env_smtp = os.environ.get("SMTP_SERVER", "").strip()
-# 防止以 '.' 开头或空字符串导致 SSL 失败
+# Avoid leading '.' or empty string that could break SSL
 _env_smtp = _env_smtp.lstrip(".")
 SMTP_SERVER = _env_smtp or "smtp.163.com"
 port_str = os.environ.get("SMTP_PORT", "").strip()
 SMTP_PORT = int(port_str) if port_str.isdigit() else 465
 
-# 4. 控制开关 / feature flags
-SKIP_AI = os.environ.get("SKIP_AI", "0") == "1"  # 默认启用 AI；设为1可跳过分析仅发列表
-AI_QUOTA_EXCEEDED = False  # 运行时标记：若检测到额度错误则自动回退
+# 4. Feature flags
+SKIP_AI = os.environ.get("SKIP_AI", "0") == "1"  # set to 1 to skip AI analysis
+AI_QUOTA_EXCEEDED = False  # runtime flag to fall back when quota errors are detected
 
-# 5. 环境判断 / environment flag
+# 5. Environment flag
 if not os.environ.get("GITHUB_ACTIONS"):
-    print("🏠 本地运行模式")
+    print("🏠 Local run mode")
 else:
-    print("☁️ 云端运行模式")
+    print("☁️ Cloud (GitHub Actions) mode")
 
-# ================= 🛠️ 初始化逻辑 =================
+# ================= 🛠️ Init logic =================
 
-# 初始化 Gemini / init Gemini client
+# Init Gemini client
 if not GEMINI_API_KEY:
-    print("❌ 错误: 未找到 GEMINI_API_KEY 环境变量")
+    print("❌ Error: GEMINI_API_KEY not found in environment")
     exit(1)
 
 genai.configure(api_key=GEMINI_API_KEY)
 model = genai.GenerativeModel('gemini-2.5-flash')
 
 def load_config():
-    """从本地 JSON 文件读取配置 / load config.json"""
+    """Load config.json"""
     config_path = 'config.json'
     if not os.path.exists(config_path):
-        print(f"❌ 错误: 找不到 {config_path} 配置文件")
+        print(f"❌ Error: config file {config_path} not found")
         return None
         
     try:
         with open(config_path, 'r', encoding='utf-8') as f:
             return json.load(f)
     except Exception as e:
-        print(f"❌ 读取 config.json 失败: {e}")
+        print(f"❌ Failed to read config.json: {e}")
         return None
 
-# ================= 🧠 核心业务逻辑 / core logic =================
+# ================= 🧠 Core logic =================
 
 class NewsDatabase:
-    """内存新闻库 (仅本次运行有效) / in-memory news DB per run"""
+    """In-memory news DB for this run"""
     def __init__(self):
         self.items = {} 
         self.current_id = 1
@@ -102,8 +102,8 @@ class NewsDatabase:
 db = NewsDatabase()
 
 def fetch_all_rss(sources_dict):
-    """抓取模块"""
-    print("📡 正在扫描 RSS 源...")
+    """Fetch RSS feeds"""
+    print("📡 Scanning RSS sources...")
     total_fetched = 0
     MAX_ITEMS_PER_SOURCE = 10 
     
@@ -111,7 +111,7 @@ def fetch_all_rss(sources_dict):
         try:
             feed = feedparser.parse(url)
             if not feed.entries:
-                print(f"   ⚠️ [{category}] 无内容或连接失败")
+                print(f"   ⚠️ [{category}] empty or failed to connect")
                 continue
                 
             entries = feed.entries[:MAX_ITEMS_PER_SOURCE]
@@ -120,17 +120,17 @@ def fetch_all_rss(sources_dict):
                 db.add(category, entry)
                 total_fetched += 1
         except Exception as e:
-            print(f"   ❌ {category} 失败: {e}")
+            print(f"   ❌ {category} failed: {e}")
             
-    print(f"📦 共入库 {total_fetched} 条新闻。")
+    print(f"📦 Stored {total_fetched} news items.")
     return total_fetched
 
 def analyze_market_trends():
-    """AI 分析模块（科技新闻）"""
+    """AI analysis module (tech news)"""
     news_text_block = db.generate_prompt_text()
     if not news_text_block: return None
 
-    print("\n🧠 正在进行 AI 分析 (宏观 + 情绪)...")
+    print("\n🧠 Running AI analysis (macro + sentiment)...")
 
     prompt = f"""
     You are a senior Technology News Analyst.
@@ -142,15 +142,15 @@ def analyze_market_trends():
 
     # TASKS:
     **Task 1: Tech Sentiment Scoring**
-    - Score from -10 (极度悲观) to +10 (极度乐观) about the global tech industry outlook.
-    - Provide a concise one-sentence rationale in Chinese.
+    - Score from -10 (very pessimistic) to +10 (very optimistic) about the global tech industry outlook.
+    - Provide a concise one-sentence rationale in English.
     
     **Task 2: Macro Analysis**
-    - Write a ~300-word summary in Chinese focusing on technology trends with 5 different topics(AI、芯片、消费电子、监管、投融资等)。
+    - Write a ~300-word summary in English focusing on technology trends with 5 different topics (AI, semiconductors, consumer electronics, regulation, funding, etc.).
     - STRICT CITATION FORMAT: You MUST use `[1]`, `[2]` format. Do NOT use `[ID:1]`.
     
     **Task 3: Top 5 Picks**
-    - Select 5 critical stories with `id`, `reason` (Chinese), and `tag` (e.g., "AI", "Semis", "Policy", "Startup", "Consumer").
+    - Select 5 critical stories with `id`, `reason` (English), and `tag` (e.g., "AI", "Semis", "Policy", "Startup", "Consumer").
 
     # OUTPUT JSON:
     {{
@@ -167,14 +167,14 @@ def analyze_market_trends():
         cleaned_text = re.sub(r"```json|```", "", response.text).strip()
         return json.loads(cleaned_text)
     except Exception as e:
-        print(f"❌ AI 分析失败: {e}")
+        print(f"❌ AI analysis failed: {e}")
         global AI_QUOTA_EXCEEDED
         if "quota" in str(e).lower():
             AI_QUOTA_EXCEEDED = True
         return None
 
 def process_citations(text):
-    """引用链接处理 (正则增强版)"""
+    """Transform numeric citations into links"""
     def replace_match(match):
         idx = int(match.group(1))
         link = db.get_link_by_id(idx)
@@ -183,7 +183,7 @@ def process_citations(text):
     return re.sub(r'\[(?:ID\s*:?\s*)?(\d+)\]', replace_match, text, flags=re.IGNORECASE)
 
 def generate_plain_html():
-    """无 AI 时的简易邮件模板 / simple HTML without AI"""
+    """Simple HTML when AI is skipped"""
     rows = ""
     for idx, item in list(db.items.items())[:30]:
         rows += f"""
@@ -280,7 +280,7 @@ def generate_email_html(ai_result):
                 b64 = base64.b64encode(img_f.read()).decode("ascii")
             header_img_tag = f'<img src="data:image/png;base64,{b64}" alt="logo" style="width:20px;height:20px;vertical-align:middle;">'
         except Exception as e:
-            print(f"⚠️ 头图加载失败: {e}")
+            print(f"⚠️ Failed to load header image: {e}")
 
     picks_html = ""
     for pick in ai_result.get('top_picks', []):
@@ -318,9 +318,9 @@ def generate_email_html(ai_result):
             <div style="font-size:18px; font-weight:600;">{label}</div>
             <div style="font-style:italic; color:#777; margin-top:10px;">"{reason}"</div>
         </div>
-        <h3>🤖 全球科技动态综述</h3>
+        <h3>🤖 Global Tech Overview</h3>
         <div style="background:#fff; padding:25px; border-radius:8px; line-height:1.8;">{final_analysis}</div>
-        <h3>🔥 核心关注</h3>
+        <h3>🔥 Top Picks</h3>
         {picks_html}
         <div style="text-align:center; font-size:12px; color:#aaa; margin-top:40px;">{today} • Community Edition</div>
     </body></html>
@@ -328,41 +328,40 @@ def generate_email_html(ai_result):
     return html
 
 def save_preview_html(html: str, path: str = "last_email.html"):
-    """将生成的邮件 HTML 落盘，便于本地预览"""
+    """Save generated email HTML locally for preview"""
     try:
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
-        print(f"💾 邮件预览已保存到: {path}")
+        print(f"💾 Email preview saved to: {path}")
     except Exception as e:
-        print(f"⚠️ 预览文件保存失败: {e}")
+        print(f"⚠️ Failed to save preview file: {e}")
 
 def send_email_to_list(html_body, receivers):
-    """发送邮件给列表中的所有用户"""
+    """Send email to all receivers"""
     if not receivers: 
-        print("📭 收件人列表为空，跳过发送。")
+        print("📭 Receiver list is empty; skip sending.")
         return
 
     if not SMTP_SERVER:
-        print("❌ SMTP_SERVER 未设置或为空，无法发送邮件。")
+        print("❌ SMTP_SERVER not set; cannot send email.")
         return
     if not SENDER_EMAIL or not SENDER_PASSWORD:
-        print("❌ 发件邮箱或密码未设置，无法发送邮件。")
+        print("❌ Sender email or password not set; cannot send email.")
         return
 
     beijing_time = datetime.now() + timedelta(hours=8)
     date_str = beijing_time.strftime('%m-%d')
-    # subject = f"【早报】全球科技速递 & 每日精选 ({date_str})"
-    subject = f"【早报】今日很不高兴为您服务 ({date_str})"
+    subject = f"Daily Tech Briefing ({date_str})"
 
 
     try:
-        print("🔌 正在连接 SMTP 服务器...")
+        print("🔌 Connecting to SMTP server...")
         server = smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT, timeout=30)
         server.ehlo()
         server.login(SENDER_EMAIL, SENDER_PASSWORD)
         
         for r in receivers:
-            print(f"   -> 发送给: {r} ...")
+            print(f"   -> Sending to: {r} ...")
             msg = MIMEText(html_body, 'html', 'utf-8')
             msg['Subject'] = Header(subject, 'utf-8')
             msg['From'] = SENDER_EMAIL
@@ -371,58 +370,58 @@ def send_email_to_list(html_body, receivers):
             time.sleep(2)
             
         server.quit()
-        print("✅ 全部发送完成。")
+        print("✅ All messages sent.")
     except Exception as e:
-        print(f"❌ 邮件发送失败: {e}")
+        print(f"❌ Failed to send email: {e}")
 
-# ================= 🚀 主程序入口 =================
+# ================= 🚀 Main entry =================
 
 if __name__ == "__main__":
-    # 1. 读取本地配置 (JSON)
+    # 1. Load local config (JSON)
     config = load_config()
     if not config: exit(1)
 
     rss_sources = config.get('rss_sources', {})
     
-    # 2. 智能合并收件人 (JSON + Environment)
+    # 2. Merge receivers from JSON and environment
     receivers = config.get('receivers', [])
     
-    # 如果环境变量里配置了 RECEIVER_EMAIL (适合 GitHub Secrets 场景)
+    # If RECEIVER_EMAIL is set via env (GitHub Secrets friendly)
     if ENV_RECEIVER:
         secret_receivers = [r.strip() for r in ENV_RECEIVER.split(',') if r.strip()]
         receivers.extend(secret_receivers)
-        print(f"🔒 已加载 {len(secret_receivers)} 个隐私收件人")
+        print(f"🔒 Loaded {len(secret_receivers)} hidden receivers from env")
     
-    # 去重
+    # De-duplicate
     receivers = list(set(receivers))
 
     if not rss_sources:
-        print("❌ 配置错误: rss_sources 为空")
+        print("❌ Config error: rss_sources is empty")
         exit(1)
     
-    # 3. 执行抓取
+    # 3. Fetch feeds
     if fetch_all_rss(rss_sources) > 0:
-        # 4. 执行分析或直接生成简版
+        # 4. Run analysis or fallback
         skip_analysis = SKIP_AI or AI_QUOTA_EXCEEDED
         if skip_analysis:
-            print("⚠️ 跳过 AI 分析（配置或额度原因），使用简版列表。")
+            print("⚠️ Skipping AI analysis (config/quota), using plain list.")
             html = generate_plain_html()
         else:
             res = analyze_market_trends()
             if res:
                 html = generate_email_html(res)
             else:
-                print("❌ AI 结果为空/失败，改用简版列表邮件。")
+                print("❌ AI result empty/failed, fallback to plain list.")
                 html = generate_plain_html()
 
-        # 默认将邮件内容保存为 HTML 文件用于本地预览
+        # Save HTML locally for preview by default
         preview_flag = os.environ.get("SAVE_EMAIL_HTML", "1")
         if preview_flag != "0":
             save_path = os.environ.get("EMAIL_HTML_PATH", "last_email.html")
             save_preview_html(html, save_path)
 
-        # 检查是否有收件人并发送邮件
+        # Send if receivers exist
         if receivers:
             send_email_to_list(html, receivers)
         else:
-            print("\n📭 收件人列表为空，跳过邮件发送。")
+            print("\n📭 Receiver list is empty; skip sending.")

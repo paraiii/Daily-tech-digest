@@ -5,37 +5,28 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 
-## 📖 项目简介 (Introduction)
+## 📖 Introduction
 
-本项目是一个运行在 **GitHub Actions** 上的无服务器（Serverless）自动化脚本，面向科技从业者、产品/研发团队及爱好者，提供**零成本、高质量**的每日科技资讯早报。  
 Serverless (GitHub Actions) Python script that delivers a daily tech briefing: fetch mainstream RSS, ask Gemini 2.5 Flash to summarize by themes (AI / semis / policy / consumer / funding), add sentiment, and ship a styled HTML email.
 
-## 🏗️ 核心流程 (Workflow)
+## 🏗️ Workflow
 
-1. **数据摄取**：抓取全球主流科技媒体 RSS（The Verge / Wired / TechCrunch / Ars Technica / Medium Tech / MIT Tech Review / Hacker News / 9to5Mac 等）。  
-   **Fetch**: mainstream tech RSS feeds (The Verge, Wired, TechCrunch, Ars Technica, Medium Tech, MIT Tech Review, HN, 9to5Mac, etc.).
-2. **AI 分析**：Gemini 2.5 Flash 生成情绪指数、按主题分区概要与 Top Picks（多标签彩色徽章）。  
-   **AI analysis**: Gemini 2.5 Flash produces sentiment, themed sections, and top picks with colored tags.
-3. **智能分发**：生成 HTML 邮件（可选小图标、预览文件），通过 SMTP 自动发送。  
-   **Delivery**: build styled HTML and send via SMTP; also saves a local preview.
+1. **Fetch**: mainstream tech RSS feeds (The Verge, Wired, TechCrunch, Ars Technica, Medium Tech, MIT Tech Review, HN, 9to5Mac, etc.).
+2. **AI analysis**: Gemini 2.5 Flash produces sentiment, themed sections, and top picks with colored tags.
+3. **Delivery**: build styled HTML and send via SMTP; also saves a local preview.
 
-## ✨ 主要特性 (Features)
+## ✨ Features
 
-- **0 成本运行**：GitHub Actions 免费额度 + Gemini 免费 API。  
-  **Zero cost**: runs on free tiers (Actions + Gemini).
-- **极简配置**：仅需编辑 `config.json` 和环境变量。  
-  **Simple config**: tweak `config.json` + env vars.
-- **科技主题化**：主题分区概要、情绪指数、多标签彩色徽章。  
-  **Tech-focused layout**: themed sections, sentiment, multi-tag badges.
-- **预览友好**：自动生成 `last_email.html`，可调节长度以避免 Gmail 折叠。  
-  **Preview-friendly**: saves `last_email.html`; length clamps to avoid clipping.
+- **Zero cost**: runs on free tiers (Actions + Gemini).
+- **Simple config**: tweak `config.json` + env vars.
+- **Tech-focused layout**: themed sections, sentiment, multi-tag badges.
+- **Preview-friendly**: saves `last_email.html`; length clamps to avoid clipping.
 
-## 🧭 架构 (Architecture)
+## 🧭 Architecture
 
-GitHub Actions / 本地 → RSS 抓取 → Gemini 分析 → HTML 生成 → SMTP 邮件。  
 GitHub Actions or local → fetch RSS → Gemini analysis → HTML → SMTP email.
 
-## 🚀 快速开始 (Quick Start)
+## 🚀 Quick Start
 
 ```bash
 git clone https://github.com/Sirius77-AI-cloud/Daily-News-Briefing-OpenSource.git
@@ -44,7 +35,7 @@ python3 -m pip install -r requirements.txt
 python3 main_opensource.py
 ```
 
-### 配置文件 (config.json)
+### config.json
 
 ```json
 {
@@ -63,46 +54,40 @@ python3 main_opensource.py
 }
 ```
 
-可自行增删 RSS 源与收件人。  
 Feel free to add/remove feeds and receivers.
 
-### 环境变量 / Secrets
+### Environment Variables / Secrets
 
-| 名称                                      | 描述 (中文)                           | Description (EN)                     |
-| ----------------------------------------- | ------------------------------------- | ------------------------------------ |
-| `GEMINI_API_KEY`                          | Google AI Studio Key（必填）          | Required                             |
-| `SENDER_EMAIL`                            | 发件邮箱                              | Sender email                         |
-| `SENDER_PASSWORD`                         | SMTP 授权码/应用专用密码              | SMTP auth/app password               |
-| `SMTP_SERVER`                             | 可选 SMTP 服务器，默认 `smtp.163.com` | Optional, e.g. `smtp.gmail.com`      |
-| `SMTP_PORT`                               | SMTP 端口，默认 465                   | Port, default 465                    |
-| `RECEIVER_EMAIL`                          | 额外收件人（逗号分隔）                | Extra receivers (comma separated)    |
-| `HEADER_IMAGE_URL`                        | 头图外链，默认 GitHub raw 图标        | Header icon URL (default GitHub raw) |
-| `HEADER_IMAGE_PATH`                       | 本地图标路径（无 URL 时备用）         | Local icon path fallback             |
-| `SAVE_EMAIL_HTML`                         | 是否保存预览，默认 `1`                | Save preview flag                    |
-| `EMAIL_HTML_PATH`                         | 预览文件名，默认 `last_email.html`    | Preview file name                    |
-| `MAX_ANALYSIS_CHARS` / `MAX_REASON_CHARS` | 限制正文长度避免折叠                  | Clamp body to avoid clipping         |
-| `SKIP_AI`                                 | 设为 `1` 可跳过 Gemini，直接发送列表  | Set `1` to skip AI analysis          |
+| Name                                      | Description                           |
+| ----------------------------------------- | ------------------------------------- |
+| `GEMINI_API_KEY`                          | Google AI Studio key (required)       |
+| `SENDER_EMAIL`                            | Sender email                          |
+| `SENDER_PASSWORD`                         | SMTP auth/app password                |
+| `SMTP_SERVER`                             | Optional SMTP server, default `smtp.163.com` |
+| `SMTP_PORT`                               | SMTP port, default 465                |
+| `RECEIVER_EMAIL`                          | Extra receivers (comma separated)     |
+| `HEADER_IMAGE_URL`                        | Header icon URL (default GitHub raw)  |
+| `HEADER_IMAGE_PATH`                       | Local icon path fallback              |
+| `SAVE_EMAIL_HTML`                         | Save preview flag, default `1`        |
+| `EMAIL_HTML_PATH`                         | Preview file name, default `last_email.html` |
+| `MAX_ANALYSIS_CHARS` / `MAX_REASON_CHARS` | Clamp body length to avoid clipping   |
+| `SKIP_AI`                                 | Set `1` to skip Gemini analysis       |
 
-### 运行 (Run)
+### Run
 
-- **本地 / Local**：确保环境变量就绪后运行 `python3 main_opensource.py`。
-- **GitHub Actions**：在仓库 `Settings -> Secrets and variables -> Actions` 添加上述 Secrets，工作流会按 cron 自动运行。
+- **Local**: ensure environment variables are set, then run `python3 main_opensource.py`.
+- **GitHub Actions**: add the secrets under `Settings -> Secrets and variables -> Actions`; the workflow runs on cron.
 
-## ⚙️ 常见问题 (FAQ)
+## ⚙️ FAQ
 
-- 邮件 535 认证失败？请用授权码/应用专用密码，并正确设置 `SMTP_SERVER`/`PORT`。  
-  535 auth error? Use app password and proper SMTP server/port.
-- Gmail 折叠 “View entire message”？减小正文长度，使用小尺寸或外链图标，调低 `MAX_ANALYSIS_CHARS`。  
-  Gmail clipping? Keep body small, use tiny/external icon, lower length limits.
-- 预览但不发信？收件人留空即可，仍会生成 `last_email.html`。  
-  Want preview only? Leave receivers empty; preview still generated.
+- 535 auth error? Use an app password and set `SMTP_SERVER` / `PORT` correctly.
+- Gmail shows “View entire message”? Reduce body length, use a small/external icon, lower `MAX_ANALYSIS_CHARS`.
+- Preview only? Leave receivers empty; preview is still generated.
 
-## 🤝 贡献 (Contributing)
+## 🤝 Contributing
 
-欢迎提交 Issue / PR，分享更好的 Prompt、RSS 源或样式优化。  
 PRs and ideas are welcome (prompts, feeds, styling).
 
 ## 📄 License
 
-MIT License — 免费使用、修改、分发，请保留版权声明。  
 MIT License — free to use/modify/distribute with attribution.
