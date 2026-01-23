@@ -238,7 +238,6 @@ def generate_plain_html():
         <div style="margin-bottom:16px;font-weight:600;font-size:16px;">{header_text} - {today}</div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:600;font-size:16px;">
             {header_img_tag}
-            <span>{"每日科技简报" if ZH_ONLY else "Daily Tech Briefing"}</span>
         </div>
         <table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #eee;">
             <thead><tr style="background:#f8f9fa;font-size:13px;color:#555;">
