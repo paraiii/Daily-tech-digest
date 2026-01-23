@@ -20,6 +20,7 @@ load_dotenv()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "")
 SENDER_PASSWORD = os.environ.get("SENDER_PASSWORD", "")
+SENDER_DISPLAY = os.environ.get("SENDER_DISPLAY", "Daily Tech Briefing")
 
 # 2. Optional hidden receivers (from secrets to avoid config.json exposure)
 ENV_RECEIVER = os.environ.get("RECEIVER_EMAIL", "") 
@@ -182,8 +183,34 @@ def process_citations(text):
     
     return re.sub(r'\[(?:ID\s*:?\s*)?(\d+)\]', replace_match, text, flags=re.IGNORECASE)
 
+def build_header_img_tag():
+    """Return the header image <img> tag; prefer local base64, else use provided URL/raw fallback."""
+    header_img_tag = ""
+    # Prefer env override; fallback to repo raw URL with ?raw=1 to guarantee binary response
+    default_header_url = "https://github.com/paraiii/daily-tech-digest/blob/main/headerImage.PNG?raw=1"
+    header_img_url = os.environ.get("HEADER_IMAGE_URL", "").strip() or default_header_url
+    header_img_path = os.environ.get("HEADER_IMAGE_PATH", "headerImage.PNG")
+
+    # Embed local file only if reasonably small to avoid oversized emails
+    if os.path.exists(header_img_path):
+        try:
+            file_size = os.path.getsize(header_img_path)
+            INLINE_LIMIT = 500_000  # ~0.5 MB
+            if file_size <= INLINE_LIMIT:
+                with open(header_img_path, "rb") as img_f:
+                    b64 = base64.b64encode(img_f.read()).decode("ascii")
+                return f'<img src="data:image/png;base64,{b64}" alt="logo" style="width:20px;height:20px;vertical-align:middle;">'
+            else:
+                print(f"ℹ️ Header image too large to inline ({file_size/1024:.1f} KB); using URL instead.")
+        except Exception as e:
+            print(f"⚠️ Failed to load header image: {e}")
+
+    # Otherwise use URL
+    return f'<img src="{header_img_url}" alt="logo" style="width:20px;height:20px;vertical-align:middle;">'
+
 def generate_plain_html():
     """Simple HTML when AI is skipped"""
+    header_img_tag = build_header_img_tag()
     rows = ""
     for idx, item in list(db.items.items())[:30]:
         rows += f"""
@@ -199,6 +226,10 @@ def generate_plain_html():
     <head><style>body{{font-family:'Segoe UI',sans-serif;max-width:700px;margin:0 auto;padding:20px;background:#f4f6f9;color:#333;}}</style></head>
     <body>
         <div style="margin-bottom:16px;font-weight:600;font-size:16px;">Daily Tech Briefing (No AI summary) - {today}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:600;font-size:16px;">
+            {header_img_tag}
+            <span>Daily Tech Briefing</span>
+        </div>
         <table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #eee;">
             <thead><tr style="background:#f8f9fa;font-size:13px;color:#555;">
                 <th style="text-align:left;padding:8px 6px;">Title</th>
@@ -268,7 +299,7 @@ def generate_email_html(ai_result):
         return "".join(spans)
 
     header_img_tag = ""
-    default_header_url = "https://github.com/paraiii/daily-tech-digest/blob/main/headerImage.PNG"
+    default_header_url = "https://github.com/paraiii/daily-tech-digest/blob/main/headerImage.PNG?raw=1"
     header_img_url = os.environ.get("HEADER_IMAGE_URL", default_header_url)
     header_img_path = os.environ.get("HEADER_IMAGE_PATH", "headerImage.PNG")
 
@@ -364,7 +395,7 @@ def send_email_to_list(html_body, receivers):
             print(f"   -> Sending to: {r} ...")
             msg = MIMEText(html_body, 'html', 'utf-8')
             msg['Subject'] = Header(subject, 'utf-8')
-            msg['From'] = SENDER_EMAIL
+            msg['From'] = Header(f"{SENDER_DISPLAY} <{SENDER_EMAIL}>", 'utf-8')
             msg['To'] = r
             server.sendmail(SENDER_EMAIL, r, msg.as_string())
             time.sleep(2)
