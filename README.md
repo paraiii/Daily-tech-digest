@@ -85,6 +85,8 @@ SMTP_SERVER=smtp.gmail.com
 SMTP_PORT=465
 RECEIVER_EMAIL=your_email@example.co
 HEADER_IMAGE_URL=https://your.cdn/header.png
+SENDER_DISPLAY=Daily Briefing
+
 ```
 
 ### Run
