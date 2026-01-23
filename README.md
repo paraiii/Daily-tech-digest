@@ -21,7 +21,9 @@ Serverless (GitHub Actions) Python script that delivers a daily tech briefing: f
 - **Simple config**: tweak `config.json` + env vars.
 - **Tech-focused layout**: themed sections, sentiment, multi-tag badges.
 - **Preview-friendly**: saves `last_email.html`; length clamps to avoid clipping.
-- **Bilingual toggle**: set `ZH_ONLY=1` to send Chinese-only email; default sends English with Chinese section hidden.
+- **Bilingual toggle**: set `ZH_ONLY=1` to send Chinese-only email; default sends English-only (Chinese section hidden).
+- **Mobile-friendly logo**: 48×48 header icon by default (URL or inline base64 with size guard).
+- **Plain fallback trimmed**: when AI is skipped (plain HTML), only the latest 10 stories are included.
 
 ## 🧭 Architecture
 
@@ -75,6 +77,7 @@ Feel free to add/remove feeds and receivers.
 | `MAX_ANALYSIS_CHARS` / `MAX_REASON_CHARS` | Clamp body length to avoid clipping               |
 | `SKIP_AI`                                 | Set `1` to skip Gemini analysis                   |
 | `SENDER_DISPLAY`                          | Optional sender display name                      |
+| `EMAIL_LOGO_SIZE`                         | Override logo size (px), default 48               |
 
 #### .env template (optional local runs)
 
@@ -90,6 +93,7 @@ RECEIVER_EMAIL=your_email@example.co
 HEADER_IMAGE_URL=https://your.cdn/header.png
 ZH_ONLY=0
 SENDER_DISPLAY=Daily Briefing
+EMAIL_LOGO_SIZE=48
 
 ```
 

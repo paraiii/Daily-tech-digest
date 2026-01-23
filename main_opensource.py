@@ -220,7 +220,8 @@ def generate_plain_html():
     """Simple HTML when AI is skipped"""
     header_img_tag = build_header_img_tag()
     rows = ""
-    for idx, item in list(db.items.items())[:30]:
+    MAX_PLAIN_ITEMS = 10
+    for idx, item in list(db.items.items())[:MAX_PLAIN_ITEMS]:
         rows += f"""
         <tr>
             <td style="padding:8px 6px;font-size:14px;">[{idx}] {item['title']}</td>

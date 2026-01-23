@@ -49,4 +49,7 @@ jobs:
           SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           HEADER_IMAGE_URL: ${{ secrets.HEADER_IMAGE_URL }}
+          SENDER_DISPLAY: ${{ secrets.SENDER_DISPLAY }}
+          SKIP_AI: ${{ secrets.SKIP_AI }}
+          ZH_ONLY: ${{ secrets.ZH_ONLY }}
         run: python main_opensource.py
