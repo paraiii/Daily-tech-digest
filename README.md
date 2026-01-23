@@ -7,7 +7,7 @@
 
 ## 📖 Introduction
 
-Serverless (GitHub Actions) Python script that delivers a daily tech briefing: fetch mainstream RSS, ask Gemini 2.5 Flash to summarize by themes (AI / semis / policy / consumer / funding), add sentiment, and ship a styled HTML email.
+Serverless (GitHub Actions) Python script that delivers a daily tech briefing: fetch mainstream RSS, ask Gemini 2.5 Flash to summarize by themes (AI / semis / policy / consumer / funding), add sentiment, and ship a styled HTML email (bilingual-ready: English + Simplified Chinese).
 
 ## 🏗️ Workflow
 
@@ -21,6 +21,7 @@ Serverless (GitHub Actions) Python script that delivers a daily tech briefing: f
 - **Simple config**: tweak `config.json` + env vars.
 - **Tech-focused layout**: themed sections, sentiment, multi-tag badges.
 - **Preview-friendly**: saves `last_email.html`; length clamps to avoid clipping.
+- **Bilingual toggle**: set `ZH_ONLY=1` to send Chinese-only email; default sends English with Chinese section hidden.
 
 ## 🧭 Architecture
 
@@ -58,20 +59,22 @@ Feel free to add/remove feeds and receivers.
 
 ### Environment Variables / Secrets
 
-| Name                                      | Description                                  |
-| ----------------------------------------- | -------------------------------------------- |
-| `GEMINI_API_KEY`                          | Google AI Studio key (required)              |
-| `SENDER_EMAIL`                            | Sender email                                 |
-| `SENDER_PASSWORD`                         | SMTP auth/app password                       |
-| `SMTP_SERVER`                             | Optional SMTP server, default `smtp.163.com` |
-| `SMTP_PORT`                               | SMTP port, default 465                       |
-| `RECEIVER_EMAIL`                          | Extra receivers (comma separated)            |
-| `HEADER_IMAGE_URL`                        | Header icon URL (default GitHub raw)         |
-| `HEADER_IMAGE_PATH`                       | Local icon path fallback                     |
-| `SAVE_EMAIL_HTML`                         | Save preview flag, default `1`               |
-| `EMAIL_HTML_PATH`                         | Preview file name, default `last_email.html` |
-| `MAX_ANALYSIS_CHARS` / `MAX_REASON_CHARS` | Clamp body length to avoid clipping          |
-| `SKIP_AI`                                 | Set `1` to skip Gemini analysis              |
+| Name                                      | Description                                       |
+| ----------------------------------------- | ------------------------------------------------- |
+| `GEMINI_API_KEY`                          | Google AI Studio key (required)                   |
+| `SENDER_EMAIL`                            | Sender email                                      |
+| `SENDER_PASSWORD`                         | SMTP auth/app password                            |
+| `SMTP_SERVER`                             | Optional SMTP server, default `smtp.163.com`      |
+| `SMTP_PORT`                               | SMTP port, default 465                            |
+| `RECEIVER_EMAIL`                          | Extra receivers (comma separated)                 |
+| `HEADER_IMAGE_URL`                        | Header icon URL (default GitHub raw)              |
+| `HEADER_IMAGE_PATH`                       | Local icon path fallback                          |
+| `ZH_ONLY`                                 | Set `1` to send Chinese-only email body + subject |
+| `SAVE_EMAIL_HTML`                         | Save preview flag, default `1`                    |
+| `EMAIL_HTML_PATH`                         | Preview file name, default `last_email.html`      |
+| `MAX_ANALYSIS_CHARS` / `MAX_REASON_CHARS` | Clamp body length to avoid clipping               |
+| `SKIP_AI`                                 | Set `1` to skip Gemini analysis                   |
+| `SENDER_DISPLAY`                          | Optional sender display name                      |
 
 #### .env template (optional local runs)
 
@@ -85,6 +88,7 @@ SMTP_SERVER=smtp.gmail.com
 SMTP_PORT=465
 RECEIVER_EMAIL=your_email@example.co
 HEADER_IMAGE_URL=https://your.cdn/header.png
+ZH_ONLY=0
 SENDER_DISPLAY=Daily Briefing
 
 ```

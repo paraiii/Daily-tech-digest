@@ -37,6 +37,9 @@ SMTP_PORT = int(port_str) if port_str.isdigit() else 465
 SKIP_AI = os.environ.get("SKIP_AI", "0") == "1"  # set to 1 to skip AI analysis
 AI_QUOTA_EXCEEDED = False  # runtime flag to fall back when quota errors are detected
 
+# 5. Language preference
+ZH_ONLY = os.environ.get("ZH_ONLY", "0") == "1"  # set to 1 to send Chinese-only content
+
 # 5. Environment flag
 if not os.environ.get("GITHUB_ACTIONS"):
     print("🏠 Local run mode")
@@ -134,7 +137,7 @@ def analyze_market_trends():
     print("\n🧠 Running AI analysis (macro + sentiment)...")
 
     prompt = f"""
-    You are a senior Technology News Analyst.
+    You are a senior Technology News Analyst who writes in both English and Simplified Chinese.
     
     # RAW NEWS:
     \"\"\"
@@ -144,21 +147,26 @@ def analyze_market_trends():
     # TASKS:
     **Task 1: Tech Sentiment Scoring**
     - Score from -10 (very pessimistic) to +10 (very optimistic) about the global tech industry outlook.
-    - Provide a concise one-sentence rationale in English.
+    - Provide two concise one-sentence rationales: one in English, one in Simplified Chinese.
     
-    **Task 2: Macro Analysis**
-    - Write a ~300-word summary in English focusing on technology trends with 5 different topics (AI, semiconductors, consumer electronics, regulation, funding, etc.).
-    - STRICT CITATION FORMAT: You MUST use `[1]`, `[2]` format. Do NOT use `[ID:1]`.
+    **Task 2: Macro Analysis (Bilingual)**
+    - Produce two parallel HTML-ready summaries (use `<p>` etc.):
+        - ~300 words in English covering 5 themes (AI, semiconductors, consumer, regulation, funding, etc.) with `[1]` style citations.
+        - ~250-300 words in Simplified Chinese covering the same stories and citations.
+    - STRICT CITATION FORMAT: You MUST use `[1]`, `[2]` numeric style only.
     
     **Task 3: Top 5 Picks**
     - Select 5 critical stories with `id`, `reason` (English), and `tag` (e.g., "AI", "Semis", "Policy", "Startup", "Consumer").
 
-    # OUTPUT JSON:
+    # OUTPUT JSON (no code fences):
     {{
         "sentiment_score": 5.5,
         "sentiment_label": "Modestly Optimistic",
-        "sentiment_reason": "...",
-        "analysis_html": "...",
+        "sentiment_label_zh": "略偏乐观",
+        "sentiment_reason_en": "...",
+        "sentiment_reason_zh": "...",
+        "analysis_html_en": "...",
+        "analysis_html_zh": "...",
         "top_picks": [ {{ "id": 1, "reason": "...", "tag": "AI" }} ]
     }}
     """
@@ -199,14 +207,14 @@ def build_header_img_tag():
             if file_size <= INLINE_LIMIT:
                 with open(header_img_path, "rb") as img_f:
                     b64 = base64.b64encode(img_f.read()).decode("ascii")
-                return f'<img src="data:image/png;base64,{b64}" alt="logo" style="width:20px;height:20px;vertical-align:middle;">'
+                return f'<img src="data:image/png;base64,{b64}" alt="logo" style="width:80px;height:80px;vertical-align:middle;">'
             else:
                 print(f"ℹ️ Header image too large to inline ({file_size/1024:.1f} KB); using URL instead.")
         except Exception as e:
             print(f"⚠️ Failed to load header image: {e}")
 
     # Otherwise use URL
-    return f'<img src="{header_img_url}" alt="logo" style="width:20px;height:20px;vertical-align:middle;">'
+    return f'<img src="{header_img_url}" alt="logo" style="width:80px;height:80px;vertical-align:middle;">'
 
 def generate_plain_html():
     """Simple HTML when AI is skipped"""
@@ -221,24 +229,25 @@ def generate_plain_html():
         </tr>
         """
     today = (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d")
+    header_text = "每日科技简报（无AI摘要）" if ZH_ONLY else "Daily Tech Briefing (No AI summary)"
     html = f"""
     <html>
     <head><style>body{{font-family:'Segoe UI',sans-serif;max-width:700px;margin:0 auto;padding:20px;background:#f4f6f9;color:#333;}}</style></head>
     <body>
-        <div style="margin-bottom:16px;font-weight:600;font-size:16px;">Daily Tech Briefing (No AI summary) - {today}</div>
+        <div style="margin-bottom:16px;font-weight:600;font-size:16px;">{header_text} - {today}</div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:600;font-size:16px;">
             {header_img_tag}
-            <span>Daily Tech Briefing</span>
+            <span>{"每日科技简报" if ZH_ONLY else "Daily Tech Briefing"}</span>
         </div>
         <table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #eee;">
             <thead><tr style="background:#f8f9fa;font-size:13px;color:#555;">
-                <th style="text-align:left;padding:8px 6px;">Title</th>
-                <th style="text-align:left;padding:8px 6px;">Source</th>
-                <th style="text-align:left;padding:8px 6px;">Link</th>
+                <th style="text-align:left;padding:8px 6px;">{"标题" if ZH_ONLY else "Title"}</th>
+                <th style="text-align:left;padding:8px 6px;">{"来源" if ZH_ONLY else "Source"}</th>
+                <th style="text-align:left;padding:8px 6px;">{"链接" if ZH_ONLY else "Link"}</th>
             </tr></thead>
             <tbody>{rows}</tbody>
         </table>
-        <div style="text-align:center;font-size:12px;color:#aaa;margin-top:24px;">Sent without AI due to quota limits.</div>
+        <div style="text-align:center;font-size:12px;color:#aaa;margin-top:24px;">{"由于额度限制未调用AI" if ZH_ONLY else "Sent without AI due to quota limits."}</div>
     </body>
     </html>
     """
@@ -255,9 +264,12 @@ def get_sentiment_color(score):
     except: return "#6c757d"
 
 def generate_email_html(ai_result):
-    score = ai_result.get('sentiment_score', 0)
-    label = ai_result.get('sentiment_label', 'Neutral')
-    reason = ai_result.get('sentiment_reason', 'No data')
+    """Render bilingual HTML; env ZH_ONLY decides which section is shown."""
+    score = ai_result.get("sentiment_score", 0)
+    label_en = ai_result.get("sentiment_label", "Neutral")
+    label_zh = ai_result.get("sentiment_label_zh", "中性")
+    reason_en = ai_result.get("sentiment_reason_en", ai_result.get("sentiment_reason", "No data"))
+    reason_zh = ai_result.get("sentiment_reason_zh", "暂无说明")
     color = get_sentiment_color(score)
     
     def clamp_text(txt: str, max_chars: int) -> str:
@@ -267,9 +279,13 @@ def generate_email_html(ai_result):
     max_analysis_chars = int(os.environ.get("MAX_ANALYSIS_CHARS", 1400))
     max_reason_chars = int(os.environ.get("MAX_REASON_CHARS", 200))
 
-    raw_analysis = ai_result.get('analysis_html', '').replace("\n", "<br>")
-    raw_analysis = clamp_text(raw_analysis, max_analysis_chars)
-    final_analysis = process_citations(raw_analysis)
+    raw_analysis_en = ai_result.get("analysis_html_en", ai_result.get("analysis_html", "")).replace("\n", "<br>")
+    raw_analysis_en = clamp_text(raw_analysis_en, max_analysis_chars)
+    final_analysis_en = process_citations(raw_analysis_en)
+
+    raw_analysis_zh = ai_result.get("analysis_html_zh", "").replace("\n", "<br>")
+    raw_analysis_zh = clamp_text(raw_analysis_zh, max_analysis_chars)
+    final_analysis_zh = process_citations(raw_analysis_zh)
     
     def get_tag_color(tag: str) -> str:
         t = (tag or "").lower().strip()
@@ -304,12 +320,12 @@ def generate_email_html(ai_result):
     header_img_path = os.environ.get("HEADER_IMAGE_PATH", "headerImage.PNG")
 
     if header_img_url:
-        header_img_tag = f'<img src="{header_img_url}" alt="logo" style="width:20px;height:20px;vertical-align:middle;">'
+        header_img_tag = f'<img src="{header_img_url}" alt="logo" style="width:48px;height:48px;vertical-align:middle;">'
     elif os.path.exists(header_img_path):
         try:
             with open(header_img_path, "rb") as img_f:
                 b64 = base64.b64encode(img_f.read()).decode("ascii")
-            header_img_tag = f'<img src="data:image/png;base64,{b64}" alt="logo" style="width:20px;height:20px;vertical-align:middle;">'
+            header_img_tag = f'<img src="data:image/png;base64,{b64}" alt="logo" style="width:48px;height:48px;vertical-align:middle;">'
         except Exception as e:
             print(f"⚠️ Failed to load header image: {e}")
 
@@ -335,23 +351,62 @@ def generate_email_html(ai_result):
 
     today = (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d")
 
+    show_en = not ZH_ONLY
+    show_zh = True if ZH_ONLY else False
+
+    en_block = (
+        f"""
+        <div class="col" style="flex:1; min-width:280px; padding:12px;">
+            <h3 style="margin-bottom:10px;">🤖 Global Tech Overview</h3>
+            <div style="background:#fff; padding:18px; border-radius:8px; line-height:1.7;">{final_analysis_en}</div>
+        </div>
+    """
+        if show_en
+        else ""
+    )
+
+    zh_block = (
+        f"""
+        <div class="col" style="flex:1; min-width:280px; padding:12px;">
+            <h3 style="margin-bottom:10px;">🤖 全球科技概览</h3>
+            <div style="background:#fff; padding:18px; border-radius:8px; line-height:1.7;">{final_analysis_zh}</div>
+        </div>
+    """
+        if show_zh
+        else ""
+    )
+
+    layout_style = "display:flex; gap:16px; flex-wrap:wrap;" if (show_en and show_zh) else ""
+
+    sentiment_label_row = f"{label_en} / {label_zh}" if show_zh else label_en
+    sentiment_reason_rows = (
+        f'<div style="font-style:italic; color:#777; margin-top:10px;">\"{reason_en}\"</div>'
+        + f'<div style="font-style:italic; color:#777; margin-top:6px;">「{reason_zh}」</div>'
+        if show_zh
+        else f'<div style="font-style:italic; color:#777; margin-top:10px;">\"{reason_en}\"</div>'
+    )
+
+    picks_heading = "🔥 Top Picks / 重点新闻" if show_zh else "🔥 Top Picks"
+
     html = f"""
     <html>
-    <head><style>body{{font-family:'Segoe UI',sans-serif;max-width:700px;margin:0 auto;padding:20px;background:#f4f6f9;color:#333;}}</style></head>
+    <head><style>body{{font-family:'Segoe UI',sans-serif;max-width:800px;margin:0 auto;padding:20px;background:#f4f6f9;color:#333;}}</style></head>
     <body>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:600;font-size:16px;">
             {header_img_tag}
-            <span>Daily Tech Briefing</span>
+            <span>{"每日科技简报" if ZH_ONLY else "Daily Tech Briefing"}</span>
         </div>
         <div style="background:#fff; padding:10px; border-radius:12px; text-align:center; border-top:5px solid {color}; margin-bottom:25px;">
-            <div style="font-size:12px; color:#999;">TECH SENTIMENT INDEX</div>
+            <div style="font-size:12px; color:#999;">TECH SENTIMENT INDEX / 科技情绪指数</div>
             <div style="font-size:48px; font-weight:bold; color:{color};">{score}</div>
-            <div style="font-size:18px; font-weight:600;">{label}</div>
-            <div style="font-style:italic; color:#777; margin-top:10px;">"{reason}"</div>
+            <div style="font-size:18px; font-weight:600;">{sentiment_label_row}</div>
+            {sentiment_reason_rows}
         </div>
-        <h3>🤖 Global Tech Overview</h3>
-        <div style="background:#fff; padding:25px; border-radius:8px; line-height:1.8;">{final_analysis}</div>
-        <h3>🔥 Top Picks</h3>
+        <div style="{layout_style}">
+            {en_block}
+            {zh_block}
+        </div>
+        <h3 style="margin-top:20px;">{picks_heading}</h3>
         {picks_html}
         <div style="text-align:center; font-size:12px; color:#aaa; margin-top:40px;">{today} • Community Edition</div>
     </body></html>
@@ -381,8 +436,8 @@ def send_email_to_list(html_body, receivers):
         return
 
     beijing_time = datetime.now() + timedelta(hours=8)
-    date_str = beijing_time.strftime('%m-%d')
-    subject = f"Daily Tech Briefing ({date_str})"
+    date_str = beijing_time.strftime("%m-%d")
+    subject = f"每日科技简报 ({date_str})" if ZH_ONLY else f"Daily Tech Briefing ({date_str})"
 
 
     try:
