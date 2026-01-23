@@ -247,7 +247,7 @@ def generate_plain_html():
             </tr></thead>
             <tbody>{rows}</tbody>
         </table>
-        <div style="text-align:center;font-size:12px;color:#aaa;margin-top:24px;">{"由于额度限制未调用AI" if ZH_ONLY else "Sent without AI due to quota limits."}</div>
+        <div style="text-align:center;font-size:12px;color:#aaa;margin-top:24px;">{"由于小零食投喂不够不愿意调用AI" if ZH_ONLY else "Sent without AI due to quota limits."}</div>
     </body>
     </html>
     """
