@@ -2,10 +2,12 @@ name: Daily Tech Digest Bot
 
 on:
   schedule:
-    # Daily 09:30 Melbourne time
-    # Note: GitHub Actions cron runs in UTC. During daylight saving (AEDT, UTC+11) this is 22:30 UTC the previous day.
-    # During standard time (AEST, UTC+10) this fires 08:30 local; add `30 23 * * *` if you want 09:30 winter runs.
+    # Daily 09:30 Melbourne local time:
+    # - DST (AEDT, UTC+11): 22:30 UTC previous day
+    # - Standard (AEST, UTC+10): 23:30 UTC previous day
+    # Two cron entries cover both; on the DST changeover day you may see two runs.
     - cron: "30 22 * * *"
+    - cron: "30 23 * * *"
 
   # Allow manual trigger for debugging
   workflow_dispatch:
@@ -25,9 +27,9 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-          cache: 'pip'
-          cache-dependency-path: '**/requirements.txt'
+          python-version: "3.10"
+          cache: "pip"
+          cache-dependency-path: "**/requirements.txt"
 
       - name: Install dependencies
         run: |
